@@ -2,7 +2,7 @@ import { COURSES_BY_LEVEL_TERM } from './courses.ts'
 import type { Answers, Option, Question, Survey } from './types.ts'
 
 /** Change this at the start of each course evaluation round. */
-export const COURSE_EVALUATION_SEMESTER = 'Winter 2026'
+export const COURSE_EVALUATION_SEMESTER = 'Summer 2026'
 
 export const PRIVACY_NOTE = 'Your answers are confidential and used only to improve the program.'
 
@@ -87,10 +87,6 @@ const coursesIn = (levelTerm: Answers[string]) =>
 const courseOption = (course: { code: string; title: string }): Option => ({
   value: course.code, label: `${course.code}: ${course.title}`,
 })
-
-const ALL_COURSES = [
-  ...new Map(COURSES_BY_LEVEL_TERM.flatMap((group) => group.courses).map((c) => [c.code, c])).values(),
-]
 
 const courseEvaluation: Survey = {
   slug: 'course-evaluation',
@@ -214,8 +210,6 @@ const poAttainment: Survey = {
   ],
 }
 
-const CANNOT_JUDGE = 'Cannot judge'
-
 const employerFeedback: Survey = {
   slug: 'employer-feedback',
   table: 'employer_feedback',
@@ -256,15 +250,15 @@ const employerFeedback: Survey = {
     },
     {
       title: 'PEO-1: Career progress',
-      note: 'Rate each statement, or choose “Cannot judge”.',
+      note: 'Rate each statement, or choose “Not applicable”.',
       questions: ratings([
         ['peo1_keeps_learning', 'The graduate keeps learning and developing professionally.'],
         ['peo1_responsibility', 'The graduate has taken on greater responsibility over time.'],
-      ], CANNOT_JUDGE),
+      ], NA),
     },
     {
       title: 'PEO-2: Ethics, teamwork and leadership',
-      note: 'Rate each statement, or choose “Cannot judge”.',
+      note: 'Rate each statement, or choose “Not applicable”.',
       questions: ratings([
         ['peo2_communication', 'The graduate communicates technical ideas clearly in speech and writing.'],
         ['peo2_teamwork', 'The graduate works well in multidisciplinary teams.'],
@@ -272,25 +266,25 @@ const employerFeedback: Survey = {
         ['peo2_ethics', 'The graduate behaves ethically at work.'],
         ['peo2_leadership', 'The graduate shows leadership when leading people or tasks.'],
         ['peo2_standards', 'The graduate follows relevant standards, data security rules and regulations.'],
-      ], CANNOT_JUDGE),
+      ], NA),
     },
     {
       title: 'PEO-3: Applying technology',
-      note: 'Rate each statement, or choose “Cannot judge”.',
+      note: 'Rate each statement, or choose “Not applicable”.',
       questions: ratings([
         ['peo3_applies_knowledge', 'The graduate applies computer science and engineering knowledge effectively at work.'],
         ['peo3_adapts', 'The graduate adapts quickly to new technologies and tools.'],
         ['peo3_problem_solving', 'The graduate analyzes problems well and proposes practical solutions.'],
         ['peo3_new_ideas', 'The graduate brings new ideas that improve products, services or processes.'],
-      ], CANNOT_JUDGE),
+      ], NA),
     },
     {
       title: 'PEO-4: Sustainability and society',
-      note: 'Rate each statement, or choose “Cannot judge”.',
+      note: 'Rate each statement, or choose “Not applicable”.',
       questions: ratings([
         ['peo4_resources', 'The graduate uses resources efficiently.'],
         ['peo4_effects', 'The graduate considers the effect of their work on users, society and the environment.'],
-      ], CANNOT_JUDGE),
+      ], NA),
     },
     {
       title: 'Your advice to the program',
@@ -428,48 +422,4 @@ const alumniSurvey: Survey = {
   ],
 }
 
-const facultyFeedback: Survey = {
-  slug: 'faculty-feedback',
-  table: 'faculty_feedback',
-  number: '05',
-  title: 'Faculty Feedback',
-  navLabel: 'Faculty',
-  audience: 'Course teachers',
-  summary: 'Review a course you taught: its outcomes, content, assessments and resources.',
-  intro: 'Completed by the course teacher at the end of each semester, once per course.',
-  repeat: { label: 'Review another course', keep: ['faculty_name', 'semester'] },
-  sections: [
-    {
-      title: 'Details',
-      questions: [
-        { id: 'faculty_name', label: 'Name', type: 'text', required: true, autoComplete: 'name' },
-        { id: 'course', label: 'Course', type: 'dropdown', required: true, options: ALL_COURSES.map(courseOption) },
-        { id: 'section', label: 'Section', type: 'text', required: true },
-        { id: 'semester', label: 'Semester', type: 'dropdown', required: true, options: options(SESSIONS) },
-      ],
-    },
-    {
-      title: 'Course review',
-      note: 'Rate each statement, or choose “Not applicable”.',
-      questions: ratings([
-        ['cos_achievable', 'The COs were achievable within the semester.'],
-        ['co_po_mapping', 'The CO-PO mapping of this course is appropriate.'],
-        ['content_current', 'The course content is up to date.'],
-        ['content_amount', 'The amount of content suits the credit hours.'],
-        ['prior_knowledge', 'Students had the knowledge they needed from earlier courses.'],
-        ['assessments_measured', 'The assessments measured each CO well.'],
-        ['resources_adequate', 'Laboratories, software and other resources were adequate.'],
-      ], NA),
-    },
-    {
-      title: 'Written answers',
-      questions: [
-        { id: 'weakest_co', label: 'Which CO was weakest, and what was the likely cause?', type: 'textarea', required: true },
-        { id: 'next_offering', label: 'What will you change in the next offering?', type: 'textarea', required: true },
-        { id: 'curriculum_changes', label: 'What changes do you suggest to the curriculum or the POs, and why?', type: 'textarea' },
-      ],
-    },
-  ],
-}
-
-export const SURVEYS: Survey[] = [courseEvaluation, poAttainment, employerFeedback, alumniSurvey, facultyFeedback]
+export const SURVEYS: Survey[] = [courseEvaluation, poAttainment, employerFeedback, alumniSurvey]

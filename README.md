@@ -1,6 +1,6 @@
 # BAUST CSE CQI Surveys
 
-Five survey forms (course evaluation, PO attainment, employer, alumni, faculty) built with React and Vite. A small Express server checks each response and saves it to PostgreSQL, because a browser cannot connect to the database directly.
+Four survey forms (course evaluation, PO attainment, employer, alumni) built with React and Vite. A small Express server checks each response and saves it to PostgreSQL, because a browser cannot connect to the database directly.
 
 ## Run it
 
@@ -27,6 +27,6 @@ Change `COURSE_EVALUATION_SEMESTER` in `shared/surveys.ts` at the start of each 
 
 ## Data
 
-Each survey has its own table with one column per question. Ratings are stored as 1 to 4. "Not applicable" and "Cannot judge" are stored as NULL, so `AVG()` leaves them out.
+Each survey has its own table with one column per question. Ratings are stored as 1 to 4. "Not applicable" is stored as NULL, so `AVG()` leaves them out.
 
 `npm run db:setup` does not alter tables that already exist. If you add or rename a question after setup, change the table by hand as well.
