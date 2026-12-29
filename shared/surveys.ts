@@ -70,12 +70,9 @@ const STUDENT_ID_HELP = '16-digit ID starting with 080 (e.g. 0802510102161003) o
 
 const options = (values: string[]): Option[] => values.map((value) => ({ value, label: value }))
 
-/** Course Evaluation and PO Attainment start with every rating on 4, Strongly agree. */
-const STRONGLY_AGREE = 4
-
 /** Turns [id, statement] pairs into required rating questions. */
-const ratings = (rows: [id: string, label: string][], na?: string, initial?: number): Question[] =>
-  rows.map(([id, label]) => ({ id, label, type: 'rating', required: true, na, initial }))
+const ratings = (rows: [id: string, label: string][], na?: string): Question[] =>
+  rows.map(([id, label]) => ({ id, label, type: 'rating', required: true, na }))
 
 const peoRelevance = (): Question[] =>
   Object.entries(PEOS).map(([n, label]) => ({
@@ -141,7 +138,7 @@ export const courseEvaluation: Survey = {
         ['co2', 'I can apply the knowledge and practical skills gained in this course to solve problems and complete relevant tasks using appropriate tools, software, equipment, or techniques.'],
         ['co3', 'I can analyze a problem and choose a suitable approach to solve it (e.g., calculation, simulation, experiment, design, or data analysis) based on what I learned in this course.'],
         ['co4', 'Overall, I feel I have achieved the learning outcomes expected for this course.'],
-      ], undefined, STRONGLY_AGREE),
+      ]),
     },
     {
       title: 'Teaching and learning',
@@ -155,7 +152,7 @@ export const courseEvaluation: Survey = {
         ['help_available', 'I could get help when I had difficulty in this course.'],
         ['workload_manageable', 'The workload of this course was manageable.'],
         ['facilities_supported', 'The classroom, laboratory and software facilities supported my learning.'],
-      ], NA, STRONGLY_AGREE),
+      ], NA),
     },
     {
       title: 'Other',
@@ -205,7 +202,7 @@ const poAttainment: Survey = {
       title: 'Program outcomes',
       note: 'Rate each one. A complex engineering problem has no obvious solution and needs in-depth engineering knowledge.',
       questions: Object.entries(PROGRAM_OUTCOMES).map(([code, label]) => ({
-        id: code.toLowerCase(), code, label, type: 'rating', required: true, initial: STRONGLY_AGREE,
+        id: code.toLowerCase(), code, label, type: 'rating', required: true,
       })),
     },
     {
@@ -216,7 +213,7 @@ const poAttainment: Survey = {
           ['advisor_guidance', 'My advisor guided me on academic and professional matters.'],
           ['industrial_experience', 'The program gave me useful industrial experience, such as an internship, industry visit or an industry project.'],
           ['facilities', 'The library, laboratories and computing facilities met my needs.'],
-        ], NA, STRONGLY_AGREE),
+        ], NA),
         { id: 'comments', label: 'Comments: What should the program improve, and why?', type: 'textarea' },
       ],
     },

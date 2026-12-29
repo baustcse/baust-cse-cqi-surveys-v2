@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { courseEvaluation } from '../shared/surveys.ts'
 import type { Answers } from '../shared/types.ts'
-import { initialAnswers } from '../shared/validate.ts'
 
 export type Draft = {
   levelTerm: string
@@ -37,7 +35,7 @@ export function updateDraft(key: string, change: Partial<Draft>) {
   update((s) => (s.drafts[key] ? { drafts: { ...s.drafts, [key]: { ...s.drafts[key], ...change } } } : {}))
 }
 
-/** Shows a course. A course opened for the first time starts with a fresh set of answers. */
+/** Shows a course. A course opened for the first time starts blank. */
 export function openCourse(levelTerm: string, course: string) {
   // CSE 4000 is offered in two level-terms, so the code alone is not unique.
   const key = `${levelTerm}|${course}`
@@ -46,7 +44,7 @@ export function openCourse(levelTerm: string, course: string) {
     active: key,
     drafts: s.drafts[key]
       ? s.drafts
-      : { ...s.drafts, [key]: { levelTerm, course, answers: initialAnswers(courseEvaluation), errors: {}, status: 'editing', sendError: '' } },
+      : { ...s.drafts, [key]: { levelTerm, course, answers: {}, errors: {}, status: 'editing', sendError: '' } },
   }))
 }
 

@@ -8,8 +8,6 @@ type Base = {
   label: string
   /** Overrides the label on screen when it depends on other answers. */
   labelFor?: (answers: Answers) => string
-  /** The answer a new form starts with. */
-  initial?: Value
   /** Short tag shown before the label, such as PO1. */
   code?: string
   help?: string

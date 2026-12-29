@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SURVEYS } from './surveys.ts'
 import type { Answers, Survey } from './types.ts'
-import { initialAnswers, optionsFor, questionsOf, validate } from './validate.ts'
+import { optionsFor, questionsOf, validate } from './validate.ts'
 
 const survey = (slug: string) => SURVEYS.find((s) => s.slug === slug)!
 
@@ -31,14 +31,6 @@ for (const s of SURVEYS) {
     assert.equal(new Set(ids).size, ids.length)
   })
 }
-
-test('only Course Evaluation and PO Attainment start on Strongly agree', () => {
-  for (const s of SURVEYS) {
-    const ratingIds = questionsOf(s).filter((q) => q.type === 'rating').map((q) => q.id)
-    const expected = ['course-evaluation', 'po-attainment'].includes(s.slug) ? Object.fromEntries(ratingIds.map((id) => [id, 4])) : {}
-    assert.deepEqual(initialAnswers(s), expected)
-  }
-})
 
 test('an unselected rating is reported as missing', () => {
   const s = survey('po-attainment')

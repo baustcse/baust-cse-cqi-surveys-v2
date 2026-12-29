@@ -2,14 +2,14 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PRIVACY_NOTE } from '../shared/surveys.ts'
 import type { Answers, Survey, Value } from '../shared/types.ts'
-import { initialAnswers, isVisible, questionsOf, refreshErrors, validate } from '../shared/validate.ts'
+import { isVisible, questionsOf, refreshErrors, validate } from '../shared/validate.ts'
 import { SectionCard } from './SectionCard.tsx'
 import { focusFirstError, sendResponse } from './submit.ts'
 
 type Status = 'editing' | 'sending' | 'sent'
 
 export function SurveyPage({ survey }: { survey: Survey }) {
-  const [answers, setAnswers] = useState<Answers>(() => initialAnswers(survey))
+  const [answers, setAnswers] = useState<Answers>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<Status>('editing')
   const [sendError, setSendError] = useState('')
@@ -56,7 +56,7 @@ export function SurveyPage({ survey }: { survey: Survey }) {
 
   function startAgain() {
     const keep = survey.repeat?.keep ?? []
-    setAnswers({ ...initialAnswers(survey), ...Object.fromEntries(keep.map((id) => [id, answers[id]])) })
+    setAnswers(Object.fromEntries(keep.map((id) => [id, answers[id]])))
     setErrors({})
     setStatus('editing')
     window.scrollTo(0, 0)
