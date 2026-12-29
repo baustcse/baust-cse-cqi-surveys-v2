@@ -70,9 +70,12 @@ const STUDENT_ID_HELP = '16-digit ID starting with 080 (e.g. 0802510102161003) o
 
 const options = (values: string[]): Option[] => values.map((value) => ({ value, label: value }))
 
+/** Course Evaluation and PO Attainment start with every rating on 4, Strongly agree. */
+const STRONGLY_AGREE = 4
+
 /** Turns [id, statement] pairs into required rating questions. */
-const ratings = (rows: [id: string, label: string][], na?: string): Question[] =>
-  rows.map(([id, label]) => ({ id, label, type: 'rating', required: true, na }))
+const ratings = (rows: [id: string, label: string][], na?: string, initial?: number): Question[] =>
+  rows.map(([id, label]) => ({ id, label, type: 'rating', required: true, na, initial }))
 
 const peoRelevance = (): Question[] =>
   Object.entries(PEOS).map(([n, label]) => ({
@@ -88,17 +91,16 @@ const courseOption = (course: { code: string; title: string }): Option => ({
   value: course.code, label: `${course.code}: ${course.title}`,
 })
 
-const courseEvaluation: Survey = {
+export const courseEvaluation: Survey = {
   slug: 'course-evaluation',
   table: 'course_evaluations',
   number: '01',
   title: `Course Evaluation by Students, ${COURSE_EVALUATION_SEMESTER}`,
   navLabel: 'Course Evaluation',
   audience: 'Students',
-  summary: 'Rate one course: its outcomes, the teaching, the assessments and the facilities.',
-  intro: 'Complete one form for each course you took.',
+  summary: 'Rate each course you took: its outcomes, the teaching, the assessments and the facilities.',
+  intro: 'Select your courses one by one. Each course has its own answers and is submitted separately.',
   constants: { semester: COURSE_EVALUATION_SEMESTER },
-  repeat: { label: 'Evaluate another course', keep: ['student_id', 'level_term'] },
   sections: [
     {
       title: 'Student and course',
@@ -106,12 +108,17 @@ const courseEvaluation: Survey = {
         studentId,
         {
           id: 'level_term', label: 'Level-term in which you took this course', type: 'single', required: true,
-          options: options(COURSES_BY_LEVEL_TERM.map((group) => group.levelTerm)), resets: ['course', 'achieved_pos'],
+          options: options(COURSES_BY_LEVEL_TERM.map((group) => group.levelTerm)),
         },
         {
-          id: 'course', label: 'Course', type: 'dropdown', required: true, resets: ['achieved_pos'],
+          id: 'course', label: 'Course', type: 'dropdown', required: true,
           emptyText: 'Select your level-term first', options: (a) => coursesIn(a.level_term).map(courseOption),
         },
+      ],
+    },
+    {
+      title: 'Course teacher and Program Outcomes',
+      questions: [
         { id: 'section_or_teacher', label: 'Section or course teacher', type: 'text', required: true },
         {
           id: 'achieved_pos', label: 'Select your achieved PO/POs (Program Outcome/Program Outcomes) from this course.',
@@ -134,7 +141,7 @@ const courseEvaluation: Survey = {
         ['co2', 'I can apply the knowledge and practical skills gained in this course to solve problems and complete relevant tasks using appropriate tools, software, equipment, or techniques.'],
         ['co3', 'I can analyze a problem and choose a suitable approach to solve it (e.g., calculation, simulation, experiment, design, or data analysis) based on what I learned in this course.'],
         ['co4', 'Overall, I feel I have achieved the learning outcomes expected for this course.'],
-      ]),
+      ], undefined, STRONGLY_AGREE),
     },
     {
       title: 'Teaching and learning',
@@ -148,7 +155,7 @@ const courseEvaluation: Survey = {
         ['help_available', 'I could get help when I had difficulty in this course.'],
         ['workload_manageable', 'The workload of this course was manageable.'],
         ['facilities_supported', 'The classroom, laboratory and software facilities supported my learning.'],
-      ], NA),
+      ], NA, STRONGLY_AGREE),
     },
     {
       title: 'Other',
@@ -157,7 +164,13 @@ const courseEvaluation: Survey = {
           id: 'attendance', label: 'Approximate attendance', type: 'single', required: true,
           options: options(['Below 45%', '45–75%', '75–100%']),
         },
-        { id: 'improvement', label: 'How can this course be improved?', type: 'textarea' },
+        {
+          id: 'improvement', label: 'How can this course be improved?', type: 'textarea',
+          labelFor: (a) => {
+            const course = coursesIn(a.level_term).find((c) => c.code === a.course)
+            return course ? `How can ${courseOption(course).label} be improved?` : 'How can this course be improved?'
+          },
+        },
       ],
     },
   ],
@@ -192,7 +205,7 @@ const poAttainment: Survey = {
       title: 'Program outcomes',
       note: 'Rate each one. A complex engineering problem has no obvious solution and needs in-depth engineering knowledge.',
       questions: Object.entries(PROGRAM_OUTCOMES).map(([code, label]) => ({
-        id: code.toLowerCase(), code, label, type: 'rating', required: true,
+        id: code.toLowerCase(), code, label, type: 'rating', required: true, initial: STRONGLY_AGREE,
       })),
     },
     {
@@ -203,7 +216,7 @@ const poAttainment: Survey = {
           ['advisor_guidance', 'My advisor guided me on academic and professional matters.'],
           ['industrial_experience', 'The program gave me useful industrial experience, such as an internship, industry visit or an industry project.'],
           ['facilities', 'The library, laboratories and computing facilities met my needs.'],
-        ], NA),
+        ], NA, STRONGLY_AGREE),
         { id: 'comments', label: 'Comments: What should the program improve, and why?', type: 'textarea' },
       ],
     },

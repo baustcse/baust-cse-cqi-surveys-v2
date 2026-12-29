@@ -17,6 +17,16 @@ export const optionsFor = (q: Question, answers: Answers): Option[] =>
 
 export const questionsOf = (survey: Survey) => survey.sections.flatMap((s) => s.questions)
 
+/** The answers a blank form starts with. */
+export const initialAnswers = (survey: Survey): Answers =>
+  Object.fromEntries(questionsOf(survey).filter((q) => q.initial !== undefined).map((q) => [q.id, q.initial]))
+
+/** Re-checks only what is already flagged, so nobody is told off while still typing. */
+export function refreshErrors(survey: Survey, answers: Answers, flagged: Record<string, string>) {
+  const latest = validate(survey, answers).errors
+  return Object.fromEntries(Object.keys(flagged).filter((id) => latest[id]).map((id) => [id, latest[id]]))
+}
+
 /** Checks one visible answer. Returns the value to save, or an error message. */
 function check(q: Question, answers: Answers): { value: Value } | { error: string } {
   const raw = answers[q.id]

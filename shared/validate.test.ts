@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SURVEYS } from './surveys.ts'
 import type { Answers, Survey } from './types.ts'
-import { optionsFor, questionsOf, validate } from './validate.ts'
+import { initialAnswers, optionsFor, questionsOf, validate } from './validate.ts'
 
 const survey = (slug: string) => SURVEYS.find((s) => s.slug === slug)!
 
@@ -31,6 +31,24 @@ for (const s of SURVEYS) {
     assert.equal(new Set(ids).size, ids.length)
   })
 }
+
+test('only Course Evaluation and PO Attainment start on Strongly agree', () => {
+  for (const s of SURVEYS) {
+    const ratingIds = questionsOf(s).filter((q) => q.type === 'rating').map((q) => q.id)
+    const expected = ['course-evaluation', 'po-attainment'].includes(s.slug) ? Object.fromEntries(ratingIds.map((id) => [id, 4])) : {}
+    assert.deepEqual(initialAnswers(s), expected)
+  }
+})
+
+test('an unselected rating is reported as missing', () => {
+  const s = survey('po-attainment')
+  assert.deepEqual(Object.keys(validate(s, { ...fill(s), po3: undefined }).errors), ['po3'])
+})
+
+test('the improvement question names the course', () => {
+  const q = questionsOf(survey('course-evaluation')).find((x) => x.id === 'improvement')!
+  assert.equal(q.labelFor!({ level_term: '2 - I', course: 'CSE 2101' }), 'How can CSE 2101: Digital Logic Design be improved?')
+})
 
 test('no achieved PO is valid and saved as an empty list', () => {
   const s = survey('course-evaluation')

@@ -6,14 +6,16 @@ type Base = {
   /** Also the database column name. */
   id: string
   label: string
+  /** Overrides the label on screen when it depends on other answers. */
+  labelFor?: (answers: Answers) => string
+  /** The answer a new form starts with. */
+  initial?: Value
   /** Short tag shown before the label, such as PO1. */
   code?: string
   help?: string
   required?: boolean
   /** When this returns false the question is hidden and saved as NULL. */
   showIf?: (answers: Answers) => boolean
-  /** Questions to clear when this answer changes. */
-  resets?: string[]
 }
 
 export type Question = Base &

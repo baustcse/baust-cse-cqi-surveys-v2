@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { SURVEYS } from '../shared/surveys.ts'
+import { CoursePage } from './CoursePage.tsx'
 import { Home } from './Home.tsx'
 import { SurveyPage } from './SurveyPage.tsx'
 
@@ -36,7 +37,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           {SURVEYS.map((s) => (
-            <Route key={s.slug} path={`/${s.slug}`} element={<SurveyPage key={s.slug} survey={s} />} />
+            <Route key={s.slug} path={`/${s.slug}`} element={s.slug === 'course-evaluation' ? <CoursePage /> : <SurveyPage key={s.slug} survey={s} />} />
           ))}
           <Route
             path="*"

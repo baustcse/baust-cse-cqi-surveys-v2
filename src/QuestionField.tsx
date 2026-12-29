@@ -3,7 +3,7 @@ import { SCALES } from '../shared/surveys.ts'
 import type { Answers, Question, Value } from '../shared/types.ts'
 import { MAX_TEXT, MAX_TEXTAREA, optionsFor } from '../shared/validate.ts'
 
-type Props = { question: Question; answers: Answers; error?: string; onChange: (value: Value) => void }
+type Props = { question: Question; answers: Answers; error?: string; onChange: (value: Value | undefined) => void }
 
 export function QuestionField({ question: q, answers, error, onChange }: Props) {
   const value = answers[q.id]
@@ -13,7 +13,7 @@ export function QuestionField({ question: q, answers, error, onChange }: Props) 
   const label = (
     <>
       {q.code && <span className="code">{q.code}</span>}
-      {q.label}
+      {q.labelFor?.(answers) ?? q.label}
       {!q.required && <span className="optional"> (optional)</span>}
     </>
   )
@@ -39,9 +39,22 @@ export function QuestionField({ question: q, answers, error, onChange }: Props) 
       {control}
     </fieldset>
   )
+  // Clicking a selected option again clears it.
   const radio = (key: string, checked: boolean, next: Value, content: ReactNode, className = 'choice') => (
     <label key={key} className={className}>
-      <input type="radio" name={q.id} checked={checked} onChange={() => onChange(next)} />
+      <input
+        type="radio"
+        name={q.id}
+        checked={checked}
+        onChange={() => onChange(next)}
+        onClick={checked ? () => onChange(undefined) : undefined}
+        // Browsers ignore the space bar on a selected radio button, so it is handled here.
+        onKeyUp={(e) => {
+          if (e.key !== ' ' || !checked) return
+          e.preventDefault()
+          onChange(undefined)
+        }}
+      />
       {content}
     </label>
   )
