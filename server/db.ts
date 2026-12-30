@@ -18,8 +18,10 @@ export const pool = new pg.Pool({
 // Without this, a dropped idle connection would crash the server.
 pool.on('error', (error) => console.error('Idle database connection failed:', error.message))
 
-export async function saveResponse(survey: Survey, values: Record<string, Value>, client: pg.Pool | pg.PoolClient = pool) {
-  const row = { ...values, ...survey.constants }
+export type Origin = { ip_address: string | null; device_id: string | null }
+
+export async function saveResponse(survey: Survey, values: Record<string, Value>, origin: Origin, client: pg.Pool | pg.PoolClient = pool) {
+  const row = { ...values, ...survey.constants, ...origin }
   // Column names come from the survey definitions, never from the request.
   const names = Object.keys(row)
   const placeholders = names.map((_, i) => `$${i + 1}`)

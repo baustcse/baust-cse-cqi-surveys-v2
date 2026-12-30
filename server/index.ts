@@ -3,10 +3,14 @@ import path from 'node:path'
 import express, { type ErrorRequestHandler } from 'express'
 import { SURVEYS } from '../shared/surveys.ts'
 import { validate } from '../shared/validate.ts'
+import { admin } from './admin.ts'
 import { pool, saveResponse } from './db.ts'
 
 const app = express()
 app.disable('x-powered-by')
+// Proxies whose X-Forwarded-For header is believed. The default covers the Vite dev server.
+const trust = process.env.TRUST_PROXY ?? 'loopback'
+app.set('trust proxy', /^\d+$/.test(trust) ? Number(trust) : trust)
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/health', async (_req, res) => {
@@ -27,9 +31,15 @@ app.post('/api/surveys/:slug/responses', async (req, res) => {
     res.status(422).json({ message: 'Some answers need attention.', errors })
     return
   }
-  await saveResponse(survey, values)
+  const device = req.get('X-Device-Id') ?? ''
+  await saveResponse(survey, values, {
+    ip_address: req.ip?.replace(/^::ffff:/, '') ?? null,
+    device_id: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(device) ? device : null,
+  })
   res.status(201).json({ ok: true })
 })
+
+app.use('/api/admin', admin)
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'Not found.' })

@@ -1,5 +1,6 @@
 import type { Answers, Survey } from '../shared/types.ts'
 import { questionsOf } from '../shared/validate.ts'
+import { deviceId } from './device.ts'
 
 type Result = { ok: true } | { ok: false; errors?: Record<string, string>; message: string }
 
@@ -8,7 +9,7 @@ export async function sendResponse(survey: Survey, answers: Answers): Promise<Re
   try {
     const response = await fetch(`/api/surveys/${survey.slug}/responses`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId() },
       body: JSON.stringify(answers),
     })
     if (response.ok) return { ok: true }

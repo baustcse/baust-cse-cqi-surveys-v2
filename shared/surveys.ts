@@ -4,7 +4,7 @@ import type { Answers, Option, Question, Survey } from './types.ts'
 /** Change this at the start of each course evaluation round. */
 export const COURSE_EVALUATION_SEMESTER = 'Summer 2026'
 
-export const PRIVACY_NOTE = 'Your answers are confidential and used only to improve the program.'
+export const PRIVACY_NOTE = 'Your answers are confidential and used only to improve the program. The time, your IP address and an ID for this browser are saved with them.'
 
 export const SCALES = {
   agreement: ['Strongly disagree', 'Disagree', 'Agree', 'Strongly agree'],

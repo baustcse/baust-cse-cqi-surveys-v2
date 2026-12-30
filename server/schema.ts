@@ -13,10 +13,13 @@ function column(q: Question) {
   return `${q.id} text${notNull}`
 }
 
+const ORIGIN_COLUMNS = ['ip_address text', 'device_id text']
+
 function tableSql(survey: Survey) {
   const columns = [
     'id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY',
     'submitted_at timestamptz NOT NULL DEFAULT now()',
+    ...ORIGIN_COLUMNS,
     ...Object.keys(survey.constants ?? {}).map((name) => `${name} text NOT NULL`),
     ...questionsOf(survey).map(column),
   ]
@@ -24,7 +27,9 @@ function tableSql(survey: Survey) {
     const na = q.type === 'rating' && q.na ? ` (NULL = ${q.na})` : ''
     return `COMMENT ON COLUMN ${survey.table}.${q.id} IS ${literal((q.code ? `${q.code}: ` : '') + q.label + na)};`
   })
-  return `CREATE TABLE IF NOT EXISTS ${survey.table} (\n  ${columns.join(',\n  ')}\n);\n${comments.join('\n')}\n`
+  // Tables created before these columns existed.
+  const added = ORIGIN_COLUMNS.map((c) => `ALTER TABLE ${survey.table} ADD COLUMN IF NOT EXISTS ${c};`).join('\n')
+  return `CREATE TABLE IF NOT EXISTS ${survey.table} (\n  ${columns.join(',\n  ')}\n);\n${added}\n${comments.join('\n')}\n`
 }
 
 /** One table per survey, one column per question. */

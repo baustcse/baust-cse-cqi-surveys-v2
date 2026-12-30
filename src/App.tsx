@@ -1,9 +1,12 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { SURVEYS } from '../shared/surveys.ts'
 import { CoursePage } from './CoursePage.tsx'
 import { Home } from './Home.tsx'
 import { SurveyPage } from './SurveyPage.tsx'
+
+// Not linked from anywhere, and loaded only when its address is opened.
+const AdminPage = lazy(() => import('./AdminPage.tsx').then((m) => ({ default: m.AdminPage })))
 
 export function App() {
   const { pathname } = useLocation()
@@ -39,6 +42,7 @@ export function App() {
           {SURVEYS.map((s) => (
             <Route key={s.slug} path={`/${s.slug}`} element={s.slug === 'course-evaluation' ? <CoursePage /> : <SurveyPage key={s.slug} survey={s} />} />
           ))}
+          <Route path="/super-admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
           <Route
             path="*"
             element={

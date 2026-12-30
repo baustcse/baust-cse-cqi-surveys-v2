@@ -25,8 +25,14 @@ For production, run `npm run build`, then `npm start`. The server delivers the s
 
 Change `COURSE_EVALUATION_SEMESTER` in `shared/surveys.ts` at the start of each course evaluation round.
 
+## Admin view
+
+`/super-admin` lists every response and downloads them as CSV. Nothing on the site links to it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then restart the server. Sign-ins last 8 hours, and restarting the server ends them. Behind a hosting proxy, also set `TRUST_PROXY` (see `.env.example`) so the right IP address is saved. Use https when hosted.
+
 ## Data
 
 Each survey has its own table with one column per question. Ratings are stored as 1 to 4. "Not applicable" is stored as NULL, so `AVG()` leaves them out.
 
-`npm run db:setup` does not alter tables that already exist. If you add or rename a question after setup, change the table by hand as well.
+Every response also saves `submitted_at`, `ip_address` and `device_id`. The device ID is a random ID kept in the browser, because browsers do not reveal a hardware ID. Clearing browser data or using another browser gives a new one, and everyone on a shared lab computer's browser has the same one.
+
+Apart from adding those columns, `npm run db:setup` does not alter tables that already exist. If you add or rename a question after setup, change the table by hand as well.
