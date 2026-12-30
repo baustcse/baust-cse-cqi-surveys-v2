@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto'
 import express, { type RequestHandler } from 'express'
 import { SURVEYS } from '../shared/surveys.ts'
 import { questionsOf } from '../shared/validate.ts'
@@ -10,12 +10,19 @@ const MAX_FAILURES = 10
 const LOCK_MS = 15 * 60 * 1000
 export const PAGE_SIZE = 50
 
-// Both live in memory: restarting the server signs everyone out.
-const sessions = new Map<string, number>()
+// Kept in memory, so on Vercel each running instance counts separately.
 const failures = new Map<string, { count: number; until: number }>()
 
 const digest = (text: string) => createHash('sha256').update(text).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
+
+// Sessions are signed rather than stored, because Vercel may answer each request from a different instance.
+// The key comes from the sign-in details, so changing the password signs everyone out.
+let key: Buffer | undefined
+function sign(expires: number) {
+  key ??= scryptSync(process.env.ADMIN_PASSWORD ?? '', `cqi-admin:${process.env.ADMIN_EMAIL}`, 32)
+  return `${expires}.${createHmac('sha256', key).update(String(expires)).digest('hex')}`
+}
 
 function sessionToken(cookies: string | undefined) {
   const found = cookies?.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${COOKIE}=`))
@@ -23,8 +30,10 @@ function sessionToken(cookies: string | undefined) {
 }
 
 const requireAdmin: RequestHandler = (req, res, next) => {
-  const expires = sessions.get(sessionToken(req.headers.cookie))
-  if (expires && expires > Date.now()) return next()
+  const token = sessionToken(req.headers.cookie)
+  const expires = Number(token.split('.')[0])
+  const ready = process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD
+  if (ready && expires > Date.now() && same(token, sign(expires))) return next()
   res.status(401).json({ message: 'Sign in to continue.' })
 }
 
@@ -51,8 +60,7 @@ admin.post('/login', (req, res) => {
     return
   }
   const now = Date.now()
-  for (const [key, f] of failures) if (f.until <= now) failures.delete(key)
-  for (const [key, expires] of sessions) if (expires <= now) sessions.delete(key)
+  for (const [ip, f] of failures) if (f.until <= now) failures.delete(ip)
 
   const from = req.ip ?? ''
   const failed = failures.get(from)
@@ -69,14 +77,11 @@ admin.post('/login', (req, res) => {
     return
   }
   failures.delete(from)
-  const token = randomBytes(32).toString('hex')
-  sessions.set(token, now + SESSION_MS)
-  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: req.secure, path: '/api/admin', maxAge: SESSION_MS })
+  res.cookie(COOKIE, sign(now + SESSION_MS), { httpOnly: true, sameSite: 'strict', secure: req.secure, path: '/api/admin', maxAge: SESSION_MS })
   res.json({ ok: true })
 })
 
-admin.post('/logout', (req, res) => {
-  sessions.delete(sessionToken(req.headers.cookie))
+admin.post('/logout', (_req, res) => {
   res.clearCookie(COOKIE, { path: '/api/admin' })
   res.json({ ok: true })
 })

@@ -15,6 +15,14 @@ npm run dev            # http://localhost:5173
 
 For production, run `npm run build`, then `npm start`. The server delivers the site and the API together on port 8787 (`PORT` and `HOST` can change this).
 
+## Vercel
+
+`vercel.json` makes every page address open directly and sends `/api` to the server code through `api/index.ts`. Vercel cannot reach a database on your own computer, so it needs a PostgreSQL database that is reachable from the internet:
+
+1. Put the hosted database's details in `.env` and run `npm run db:setup` once.
+2. In the Vercel project, under Settings, Environment Variables, add `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+3. Redeploy, then open `/api/health`. It shows `{"ok":true}` when the database is connected.
+
 ## Where things are
 
 - `shared/surveys.ts`: every question, option and scale. The forms, checks and tables all come from this file.
@@ -27,7 +35,7 @@ Change `COURSE_EVALUATION_SEMESTER` in `shared/surveys.ts` at the start of each 
 
 ## Admin view
 
-`/super-admin` lists every response and downloads them as CSV. Nothing on the site links to it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then restart the server. Sign-ins last 8 hours, and restarting the server ends them. Behind a hosting proxy, also set `TRUST_PROXY` (see `.env.example`) so the right IP address is saved. Use https when hosted.
+`/super-admin` lists every response and downloads them as CSV. Nothing on the site links to it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then restart the server. Sign-ins last 8 hours, and changing the password ends them. Behind a hosting proxy other than Vercel, also set `TRUST_PROXY` (see `.env.example`) so the right IP address is saved. Use https when hosted.
 
 ## Data
 
