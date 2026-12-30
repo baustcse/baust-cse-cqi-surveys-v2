@@ -5,14 +5,18 @@ for (const name of ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME']) 
   if (process.env[name] === undefined) throw new Error(`${name} is not set. Copy .env.example to .env and fill it in.`)
 }
 
+// Hosted databases refuse unencrypted connections, and a database on this computer usually has no encryption.
+const isLocal = ['localhost', '127.0.0.1', '::1'].includes(process.env.DB_HOST!)
+const sslMode = process.env.DB_SSL || (isLocal ? 'off' : 'require')
+if (sslMode !== 'off' && sslMode !== 'require' && sslMode !== 'verify') throw new Error('DB_SSL must be off, require or verify.')
+
 export const pool = new pg.Pool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  // A hosted database usually needs an encrypted connection.
-  ssl: { require: { rejectUnauthorized: false }, verify: true }[process.env.DB_SSL ?? ''] ?? false,
+  ssl: { off: false, require: { rejectUnauthorized: false }, verify: true }[sslMode],
   max: 10,
   connectionTimeoutMillis: 8000,
 })

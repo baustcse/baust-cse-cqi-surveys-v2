@@ -20,7 +20,7 @@ For production, run `npm run build`, then `npm start`. The server delivers the s
 `vercel.json` makes every page address open directly and sends `/api` to the server code through `api/index.ts`. Vercel cannot reach a database on your own computer, so it needs a PostgreSQL database that is reachable from the internet:
 
 1. Put the hosted database's details in `.env` and run `npm run db:setup` once.
-2. In the Vercel project, under Settings, Environment Variables, add `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+2. In the Vercel project, under Settings, Environment Variables, add `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 3. Redeploy, then open `/api/health`. It shows `{"ok":true}` when the database is connected.
 
 ## Where things are
