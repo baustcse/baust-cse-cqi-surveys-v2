@@ -3,6 +3,7 @@ import { SURVEYS } from '../shared/surveys.ts'
 import { validate } from '../shared/validate.ts'
 import { admin } from './admin.ts'
 import { pool, saveResponse } from './db.ts'
+import { schemaSql } from './schema.ts'
 
 /** The API only. server/index.ts adds the website and api/index.ts runs this on Vercel. */
 export const app = express()
@@ -12,6 +13,21 @@ app.disable('x-powered-by')
 const trust = process.env.TRUST_PROXY ?? 'loopback'
 app.set('trust proxy', process.env.VERCEL ? true : /^\d+$/.test(trust) ? Number(trust) : trust)
 app.use(express.json({ limit: '100kb' }))
+
+// Vercel has no shell in which to run `npm run db:setup`, and a hosted database may be a different
+// branch than the one that was set up locally, so each instance creates any missing tables before
+// it answers. The statements only add what is absent, so running them again changes nothing.
+let ready: Promise<unknown> | undefined
+app.use(async (_req, _res, next) => {
+  try {
+    ready ??= pool.query(`BEGIN;\n${schemaSql()}\nCOMMIT;`)
+    await ready
+    next()
+  } catch (error) {
+    ready = undefined // the next request tries again
+    next(error)
+  }
+})
 
 app.get('/api/health', async (_req, res) => {
   await pool.query('SELECT 1')
